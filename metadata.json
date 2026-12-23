@@ -1,0 +1,6 @@
+{
+  "name": "TrouserTrade Sales Analytics",
+  "description": "Interactive retail sales visualization dashboard for exploring order revenue, product performance, payment methods, and basket patterns.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

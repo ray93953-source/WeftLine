@@ -1,0 +1,115 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user account metadata isolated per user UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Authentication user UID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "User display name from the identity provider."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 0,
+          "maxLength": 254,
+          "description": "User email address (PII, strictly owner-only)."
+        },
+        "providerId": {
+          "type": "string",
+          "enum": ["google.com", "apple.com", "facebook.com"],
+          "description": "Sign-in provider identifier."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest profile update."
+        }
+      },
+      "required": ["uid", "displayName", "email", "providerId", "createdAt", "updatedAt"]
+    },
+    "UserDataset": {
+      "title": "UserDataset",
+      "description": "Saved CSV dataset uploaded by a signed-in user for returning analytics sessions.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the user who owns this dataset."
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "Original CSV file name."
+        },
+        "rowCount": {
+          "type": "integer",
+          "description": "Total parsed sales line-item count."
+        },
+        "orderCount": {
+          "type": "integer",
+          "description": "Total unique order count."
+        },
+        "totalRevenue": {
+          "type": "number",
+          "description": "Computed total revenue across all rows."
+        },
+        "csvContent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250000,
+          "description": "Raw validated CSV text (capped at 250KB)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when uploaded."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "fileName",
+        "rowCount",
+        "orderCount",
+        "totalRevenue",
+        "csvContent",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private owner-only user profile document."
+    },
+    "/users/{userId}/datasets/{datasetId}": {
+      "schema": { "$ref": "#/entities/UserDataset" },
+      "description": "Private owner-only uploaded CSV datasets subcollection."
+    }
+  }
+}
